@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: planner
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d planner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:dev@db:5432/planner
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your environment or .env}
+      ENV: production
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MEKO_URL: ${MEKO_URL:-}
+      MEKO_API_KEY: ${MEKO_API_KEY:-}
+    ports: ["8000:8000"]
+volumes:
+  pgdata:

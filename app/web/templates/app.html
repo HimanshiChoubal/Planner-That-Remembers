@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }}{% endblock %}
+{% block page %}app{% endblock %}
+{% block body_attrs %} data-currency="{{ currency }}" data-locale="{{ locale }}" data-role="{{ user.role }}" data-name="{{ user.display_name }}"{% endblock %}
+{% block content %}
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo"></span><span>Planner</span></div>
+    <nav class="nav" aria-label="Main">
+      <button type="button" data-view="overview" class="active">Overview</button>
+      <button type="button" data-view="chat">Chat</button>
+      <button type="button" data-view="whatif">What-if</button>
+      <button type="button" data-view="memory">Memory</button>
+      <button type="button" data-view="history">History</button>
+      <button type="button" data-view="profile">Profile</button>
+    </nav>
+    <div class="foot">
+      <div><strong>{{ user.display_name }}</strong><div class="row wrap"><span class="chip">{{ currency }}</span>{% if user.role == "guest" %}<span class="chip accent">Demo</span>{% endif %}</div></div>
+      <button type="button" class="btn small" id="logout">Sign out</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="banner">Education and demonstration only. Synthetic data. Not financial advice.</div>
+
+    <section class="page" id="view-overview">
+      <div class="page-head">
+        <div><p class="eyebrow">Overview</p><h1>Your plan</h1><p class="muted" id="plan-meta">Loading</p></div>
+        <div class="row"><button type="button" class="btn" id="refresh-plan">Refresh plan</button><button type="button" class="btn primary" data-goto="chat">Ask a question</button></div>
+      </div>
+      <div class="grid cols-4" id="metrics"></div>
+      <div class="grid cols-2">
+        <div class="stack"><h2>Next best actions</h2><div class="stack" id="recs"></div></div>
+        <div class="stack"><div class="card" id="questions-card"><h2>What I still need to know</h2><div class="stack" id="questions"></div></div><h2>Plan details</h2><div class="stack" id="sections"></div></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="view-chat">
+      <div class="page-head"><div><p class="eyebrow">Conversation</p><h1>Chat</h1><p class="muted">Ask about any area, or tell me about a life event.</p></div>
+        <div class="row"><select id="session-select" aria-label="Session"></select><button type="button" class="btn" id="new-session">New session</button></div></div>
+      <div class="card chat">
+        <div class="messages" id="messages"></div>
+        <div class="stack">
+          <div class="prompts" id="prompts"></div>
+          <form class="composer" id="chat-form"><input id="chat-input" placeholder="Ask about debt, tax, goals, retirement..." maxlength="1000" autocomplete="off"><button class="btn primary" type="submit" id="chat-send">Send</button></form>
+        </div>
+      </div>
+      <div class="card"><div class="row spread"><div><h2>Tell me about a life event</h2><p class="muted">I will update your profile and replan every area.</p></div><button type="button" class="btn" id="toggle-event">Add event</button></div>
+        <form class="grid cols-3 hidden mt-16" id="event-form">
+          <div class="field"><label for="ev-type">Event</label><select id="ev-type"><option value="baby">Baby</option><option value="new_job">New job or raise</option><option value="job_loss">Job loss</option><option value="medical_expense">Medical expense</option><option value="windfall">Windfall or bonus</option><option value="relocation">Relocation</option><option value="marriage">Marriage</option><option value="other">Other</option></select></div>
+          <div class="field"><label for="ev-income">Monthly income change</label><input id="ev-income" type="number" step="any" placeholder="e.g. -2000"></div>
+          <div class="field"><label for="ev-expense">Monthly expense change</label><input id="ev-expense" type="number" step="any" placeholder="e.g. 900"></div>
+          <div class="field"><label for="ev-oneoff">One-off amount</label><input id="ev-oneoff" type="number" step="any" placeholder="e.g. 2500"></div>
+          <div class="field span-2"><label for="ev-desc">Note (optional)</label><input id="ev-desc" maxlength="200"></div>
+          <div><button class="btn primary" type="submit">Update my plan</button></div>
+        </form></div>
+    </section>
+
+    <section class="page hidden" id="view-whatif">
+      <div class="page-head"><div><p class="eyebrow">Scenario planner</p><h1>What-if</h1><p class="muted">Simulated outcomes over 5 years as ranges. Synthetic assumptions, not predictions.</p></div></div>
+      <div class="card"><h2>Choose scenarios</h2><div class="row wrap my-12" id="scenario-picks"></div><button type="button" class="btn primary" id="run-whatif">Run simulation</button></div>
+      <div class="stack" id="whatif-results"></div>
+    </section>
+
+    <section class="page hidden" id="view-memory">
+      <div class="page-head"><div><p class="eyebrow">Shared context</p><h1>Memory</h1><p class="muted">What I remember about you, and what each agent has learned and shared.</p></div></div>
+      <div class="grid cols-2"><div class="stack"><h2>Shared with every agent</h2><div class="stack" id="mem-shared"></div></div><div class="stack"><h2>Private to one agent</h2><div class="stack" id="mem-private"></div></div></div>
+    </section>
+
+    <section class="page hidden" id="view-history">
+      <div class="page-head"><div><p class="eyebrow">Versions</p><h1>Plan history</h1><p class="muted">Every update is saved as a new version. Compare any two.</p></div></div>
+      <div class="card"><div class="row wrap"><div class="field"><label for="diff-old">From</label><select id="diff-old"></select></div><div class="field"><label for="diff-new">To</label><select id="diff-new"></select></div><button type="button" class="btn primary self-end" id="run-diff">Compare</button></div></div>
+      <div class="stack" id="history-list"></div><div class="stack" id="diff-result"></div>
+    </section>
+
+    <section class="page hidden" id="view-profile">
+      <div class="page-head"><div><p class="eyebrow">About you</p><h1>Profile</h1><p class="muted">Amounts are monthly unless stated. Everything stays in your own context.</p></div></div>
+      <form class="card stack" id="profile-form">
+        <div class="grid cols-3">
+          <div class="field"><label for="pf-age">Age</label><input id="pf-age" type="number" min="16" max="110"></div>
+          <div class="field"><label for="pf-retire">Retirement age</label><input id="pf-retire" type="number" min="30" max="100"></div>
+          <div class="field"><label for="pf-dependents">Dependents</label><input id="pf-dependents" type="number" min="0" max="20"></div>
+          <div class="field"><label for="pf-income">Gross monthly income</label><input id="pf-income" type="number" step="any" min="0"></div>
+          <div class="field"><label for="pf-expenses">Monthly spending (including minimum debt payments)</label><input id="pf-expenses" type="number" step="any" min="0"></div>
+          <div class="field"><label for="pf-essential">Essential spending (housing, food, bills, debt payments)</label><input id="pf-essential" type="number" step="any" min="0"></div>
+          <div class="field"><label for="pf-retcontrib">Monthly retirement contribution</label><input id="pf-retcontrib" type="number" step="any" min="0"></div>
+          <div class="field"><label for="pf-regime">Tax regime</label><select id="pf-regime"></select></div>
+          <div class="field"><label for="pf-insurance">Health and life insurance in place</label><select id="pf-insurance"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select></div>
+        </div>
+        <div><h3>Assets</h3><div class="stack my-8" id="asset-rows"></div><button type="button" class="btn small" id="add-asset">Add asset</button></div>
+        <div><h3>Debts</h3><div class="stack my-8" id="debt-rows"></div><div class="row wrap"><button type="button" class="btn small" id="add-debt">Add debt</button><label class="row muted"><input type="checkbox" id="no-debts" class="inline"> I have no debts</label></div></div>
+        <div><button class="btn primary" type="submit">Save profile</button></div>
+      </form>
+      <div class="grid cols-3">
+        <form class="card stack" id="risk-form"><h3>Risk comfort</h3>
+          <div class="field"><label for="rk-tol">Tolerance</label><select id="rk-tol"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+          <div class="field"><label for="rk-cap">Maximum share in equities (0 to 1, optional)</label><input id="rk-cap" type="number" step="0.05" min="0" max="1"></div><button class="btn" type="submit">Save</button></form>
+        <form class="card stack" id="goal-form"><h3>Add a goal</h3>
+          <div class="field"><label for="gl-name">Name</label><input id="gl-name" required></div>
+          <div class="grid cols-2"><div class="field"><label for="gl-target">Target</label><input id="gl-target" type="number" step="any" min="1" required></div><div class="field"><label for="gl-saved">Saved so far</label><input id="gl-saved" type="number" step="any" min="0"></div></div>
+          <div class="field"><label for="gl-deadline">Deadline</label><input id="gl-deadline" type="date" required></div><button class="btn" type="submit">Add goal</button></form>
+        <form class="card stack" id="constraint-form"><h3>Add a rule I must respect</h3>
+          <div class="field"><label for="cn-desc">Rule</label><input id="cn-desc" placeholder="e.g. No more than 40% in equities" required></div>
+          <div class="field"><label for="cn-max">Numeric limit (optional, 0 to 1 for equity share)</label><input id="cn-max" type="number" step="0.05"></div><button class="btn" type="submit">Add rule</button></form>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Why this recommendation"><header><h2>Why this recommendation?</h2><button type="button" class="btn small" id="drawer-close">Close</button></header><div class="body" id="drawer-body"></div></aside>
+{% endblock %}
+{% block scripts %}<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>{% endblock %}

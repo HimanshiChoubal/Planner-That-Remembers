@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ app_name }}{% endblock %}
+{% block page %}login{% endblock %}
+{% block content %}
+<main class="auth">
+  <section class="hero">
+    <div class="brand"><span class="logo"></span><span>{{ app_name }}</span></div>
+    <p class="eyebrow">Financial planning with memory</p>
+    <h1>Good advice depends on knowing your whole story, and remembering it.</h1>
+    <ul>
+      <li>Remembers your goals, limits and life events across sessions</li>
+      <li>Specialist agents share one financial context</li>
+      <li>Every recommendation traces back to the memories and rules behind it</li>
+      <li>See how your plan changes when life does</li>
+    </ul>
+    <p class="faint">Education and demonstration only. Synthetic data. Not financial advice.</p>
+  </section>
+  <section class="panel">
+    <div class="box">
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-tab="signin" role="tab">Sign in</button>
+        <button type="button" data-tab="register" role="tab">Create account</button>
+        {% if guest_enabled %}<button type="button" data-tab="demo" role="tab">Try a demo</button>{% endif %}
+      </div>
+      <form id="form-signin" class="stack" autocomplete="on">
+        <div class="field"><label for="si-email">Email</label><input id="si-email" type="email" required autocomplete="username"></div>
+        <div class="field"><label for="si-password">Password</label><input id="si-password" type="password" required autocomplete="current-password"></div>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+      <form id="form-register" class="stack hidden" autocomplete="on">
+        <div class="field"><label for="rg-name">Name</label><input id="rg-name" required maxlength="80" autocomplete="name"></div>
+        <div class="field"><label for="rg-email">Email</label><input id="rg-email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="rg-password">Password (8+ characters)</label><input id="rg-password" type="password" minlength="8" required autocomplete="new-password"></div>
+        <div class="field"><label for="rg-region">Region</label>
+          <select id="rg-region"><option value="us">United States (USD)</option><option value="in">India (INR)</option></select></div>
+        <button class="btn primary" type="submit">Create account</button>
+      </form>
+      {% if guest_enabled %}
+      <div id="form-demo" class="stack hidden">
+        <p class="muted">Pick a synthetic persona to explore a pre-built financial history. No sign-up needed.</p>
+        {% for p in personas %}
+        <button type="button" class="persona" data-persona="{{ p.id }}"><strong>{{ p.name }} <span class="chip">{{ p.region|upper }}</span></strong><span class="muted">{{ p.summary }}</span></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p id="auth-error" class="muted hidden" role="alert"></p>
+    </div>
+  </section>
+</main>
+{% endblock %}

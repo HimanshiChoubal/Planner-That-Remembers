@@ -13,6 +13,8 @@ from app.auth.router import router as auth_router
 from app.config import get_settings
 from app.db.session import init_db
 from app.web.routes.api import router as api_router
+from app.web.routes.pages import add_security_headers
+from app.web.routes.pages import router as pages_router
 
 STATIC_DIR = Path(__file__).parent / "web" / "static"
 
@@ -34,6 +36,8 @@ def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, lifespan=lifespan, docs_url="/docs" if settings.debug else None, redoc_url=None)
     app.include_router(auth_router)
     app.include_router(api_router)
+    app.include_router(pages_router)
+    add_security_headers(app)
 
     @app.get("/healthz", include_in_schema=False)
     def healthz() -> dict[str, str]:
